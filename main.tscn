@@ -1,0 +1,70 @@
+[gd_scene load_steps=8 format=3 uid="uid://bhss2rc30pepk"]
+
+[ext_resource type="Script" uid="uid://cljo0h54ukqrs" path="res://main.gd" id="1_112p8"]
+[ext_resource type="PackedScene" uid="uid://ckudr8chj1kgo" path="res://player.tscn" id="1_sy5k4"]
+[ext_resource type="PackedScene" uid="uid://c1twr2i6iwxt8" path="res://mob.tscn" id="2_e2u21"]
+[ext_resource type="PackedScene" uid="uid://dvewtmm6d837k" path="res://hud.tscn" id="4_e2u21"]
+[ext_resource type="AudioStream" uid="uid://c43hma4tnw5x5" path="res://art/House In a Forest Loop.ogg" id="5_hbgli"]
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_ambient"]
+
+[sub_resource type="Curve2D" id="Curve2D_bss38"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, 0, 0, 64, 64, 0, 0, 0, 0, 0, 64, 0, 0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[node name="Main" type="Node"]
+script = ExtResource("1_112p8")
+mob_scene = ExtResource("2_e2u21")
+
+[node name="CanvasModulate" type="CanvasModulate" parent="."]
+color = Color(0.45, 0.08, 0.08, 1)
+
+[node name="BackgroundLayer" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="BloodBackdrop" type="ColorRect" parent="BackgroundLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.07, 0.01, 0.01, 1)
+
+[node name="MobTimer" type="Timer" parent="."]
+wait_time = 0.3
+
+[node name="AmbientChant" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_hbgli")
+volume_db = -6.0
+autoplay = true
+
+[node name="AmbientAnimator" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_ambient")
+}
+
+[node name="Player" parent="." instance=ExtResource("1_sy5k4")]
+
+[node name="ScoreTimer" type="Timer" parent="."]
+
+[node name="StartPosition" type="Marker2D" parent="."]
+position = Vector2(240, 450)
+
+[node name="StartTimer" type="Timer" parent="."]
+wait_time = 1.5
+one_shot = true
+
+[node name="MobPath" type="Path2D" parent="."]
+curve = SubResource("Curve2D_bss38")
+
+[node name="MobSpawnLocation" type="PathFollow2D" parent="MobPath"]
+
+[node name="HUD" parent="." instance=ExtResource("4_e2u21")]
+
+[connection signal="timeout" from="MobTimer" to="." method="_on_mob_timer_timeout"]
+[connection signal="hit" from="Player" to="." method="game_over"]
+[connection signal="timeout" from="ScoreTimer" to="." method="_on_score_timer_timeout"]
+[connection signal="timeout" from="StartTimer" to="." method="_on_start_timer_timeout"]
+[connection signal="start_game" from="HUD" to="." method="new_game"]
